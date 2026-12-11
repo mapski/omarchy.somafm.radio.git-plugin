@@ -105,7 +105,7 @@ def cached_directory(refresh=False):
 def handlers():
     result = {}
     for app in Gio.AppInfo.get_all_for_type("audio/x-scpls"):
-        if app.supports_uris() and app.should_show() and app.get_id():
+        if app.supports_uris() and app.should_show() and app.get_id() and not app.get_boolean("Terminal"):
             result[app.get_id()] = app
     if "mpv.desktop" not in result and shutil.which("mpv"):
         result["mpv-cli"] = None
@@ -124,10 +124,12 @@ def open_player(player, station, url):
         installed = handlers()
         if player not in installed or not valid_playlist(station, url):
             raise ValueError("invalid player or playlist")
-        if player == "mpv-cli":
-            subprocess.Popen(["mpv", "--player-operation-mode=pseudo-gui", "--", url],
-                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                             start_new_session=True)
+        if player in {"mpv.desktop", "mpv-cli"}:
+            # The desktop entry forces a window. Replace this helper so Quickshell
+            # owns the player PID and its Stop action affects only our stream.
+            os.execvp("mpv", ["mpv", "--player-operation-mode=cplayer", "--no-video",
+                              "--force-window=no", "--no-terminal", "--audio-display=no",
+                              "--idle=no", "--keep-open=no", "--", url])
             return
         ok = installed[player].launch_uris([url], None)
     if not ok:

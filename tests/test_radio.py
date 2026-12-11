@@ -64,6 +64,7 @@ class Players(unittest.TestCase):
         good = Mock()
         good.get_id.return_value = "mpv.desktop"
         good.get_display_name.return_value = "mpv"
+        good.get_boolean.return_value = False
         bad = Mock()
         bad.supports_uris.return_value = False
         with patch.object(radio.Gio.AppInfo, "get_all_for_type", return_value=[bad,good,good]):
@@ -76,9 +77,31 @@ class Players(unittest.TestCase):
 
     def test_installed_player_receives_one_quality_url(self):
         app = Mock()
-        with patch.object(radio, "handlers", return_value={"mpv.desktop":app}):
-            radio.open_player("mpv.desktop", "groovesalad2", playlist()["url"])
+        with patch.object(radio, "handlers", return_value={"audio.desktop":app}):
+            radio.open_player("audio.desktop", "groovesalad2", playlist()["url"])
         app.launch_uris.assert_called_once_with([playlist()["url"]], None)
+
+    def test_mpv_runs_in_place_without_video_terminal_or_desktop_window(self):
+        for key in ("mpv.desktop", "mpv-cli"):
+            app = Mock()
+            with self.subTest(key=key), patch.object(radio, "handlers",return_value={key:app}), \
+                    patch.object(radio.os, "execvp") as execute, patch.object(subprocess, "Popen") as detached:
+                radio.open_player(key, "groovesalad2", playlist()["url"])
+                execute.assert_called_once()
+                binary, argv = execute.call_args.args
+                self.assertEqual(binary, "mpv")
+                for flag in ["--no-video", "--force-window=no", "--no-terminal", "--audio-display=no"]:
+                    self.assertIn(flag, argv)
+                self.assertEqual(argv[-2:], ["--", playlist()["url"]])
+                app.launch_uris.assert_not_called()
+                detached.assert_not_called()
+
+    def test_terminal_only_handlers_are_excluded(self):
+        app = Mock()
+        app.get_id.return_value = "terminal.desktop"
+        app.get_boolean.return_value = True
+        with patch.object(radio.Gio.AppInfo, "get_all_for_type", return_value=[app]):
+            self.assertNotIn("terminal.desktop", radio.handlers())
 
     def test_rejects_removed_player_and_invalid_target(self):
         with patch.object(radio, "handlers", return_value={}):

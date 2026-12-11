@@ -14,6 +14,7 @@ const load = name => import(pathToFileURL(resolve(upstream, "scripts", name)));
 const { detectUnsafeRemoteExecution, detectElevatedCapabilities } = await load("security-baseline-analysis.mjs");
 const { securityBaselineOutcome, securityBaselineVersion } = await load("security-baseline-policy.mjs");
 const root = fileURLToPath(new URL("../",import.meta.url));
+const entryPoints = Object.values(JSON.parse(readFileSync(join(root, "manifest.json"), "utf8")).entryPoints);
 const files = [];
 function scan(folder="") {
   for (const ent of readdirSync(join(root,folder), {withFileTypes:true})) {
@@ -24,7 +25,7 @@ function scan(folder="") {
     const data = readFileSync(join(root,path));
     const binary = data.includes(0);
     const mode = (statSync(join(root,path)).mode & 0o111) ? "100755" : "100644";
-    files.push({path,mode,binary,content:binary ? "" : data.toString("utf8"),entryPoint:path==="BarWidget.qml"});
+    files.push({path,mode,binary,content:binary ? "" : data.toString("utf8"),entryPoint:entryPoints.includes(path)});
   }
 }
 scan();

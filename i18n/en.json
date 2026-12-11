@@ -24,5 +24,8 @@
   "low": "Low",
   "edition": "%1 · %2",
   "noQuality": "No stream editions available",
-  "savedPlayerMissing": "Saved player unavailable. Using %1."
+  "savedPlayerMissing": "Saved player unavailable. Using %1.",
+  "playRadio": "Play radio",
+  "stopRadio": "Stop radio",
+  "playFailed": "Playback ended unexpectedly. Check your connection and try again."
 }

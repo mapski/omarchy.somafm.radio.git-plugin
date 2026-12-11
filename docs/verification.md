@@ -1,5 +1,16 @@
 # Local verification
 
+## Version 1.1.0
+
+On the installed Omarchy 4.6.1-1 desktop, the old mpv desktop entry reproduced the reported 1,261 × 1,386 window. Its built-in pseudo-GUI profile sets `force-window=yes`. Version 1.1.0 runs audio-only mpv as a child of the plugin’s own shell service.
+
+- Used Play in the live Tuner popup. The compositor window list was identical before and during playback. Closing the card left the player running. Reopening it and pressing Stop terminated that exact mpv child.
+- `python3 tests/playback-smoke.py` decoded a live AAC stream at 44.1 kHz using a null audio output. The test explicitly requested a window in its isolated mpv config and confirmed the launch flags overrode it. This test needs network access and mpv.
+- All 17 Python and five JavaScript tests passed, as did manifest validation, strict QML lint and the local marketplace baseline.
+- The official add, update and remove commands are documented in the root README. No published repository or marketplace verification is claimed.
+
+## Initial release
+
 Tested on December 10, 2026, with Omarchy 4.6.1-1, Qt 6.12.1 and the stock shell on two monitors. The Arch package omits `docs/omarchy-shell.md`. The [v4.6.1 reference](https://github.com/omacom/omarchy/blob/v4.6.1/docs/omarchy-shell.md), installed `PluginBarApi.qml`, media widget, and keyboard panel supplied the runtime contracts.
 
 | Check | Result |

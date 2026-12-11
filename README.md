@@ -1,31 +1,43 @@
 # SomaFM Radio for Omarchy
 
-A station picker for your bar. Choose a channel and a stream edition, then listen in an installed player or open SomaFM’s legacy web player. Opening the card or changing a selection is silent.
+Listen to SomaFM from the Omarchy bar. With mpv, audio plays in the background and the popup has Play and Stop controls. You can also choose another graphical player or SomaFM’s legacy web player.
 
-![Compact popup with Groove Salad 2, mpv and a stream-quality selector](docs/previews/compact.png)
+![Compact popup with Groove Salad Classic, mpv and a stream-quality selector](docs/previews/compact.png)
 
 ## Install
 
-On Omarchy with the stock shell, run these commands from the source directory. Skip the copy if you already have the plugin at the destination.
+Run this from the root of this Git checkout on Omarchy 4.6+.
 
-```bash
-id=io.github.mapski.somafm-radio
-dest="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/$id"
-mkdir -p "$dest"
-rsync -a --exclude=.git ./ "$dest/"
-omarchy plugin validate "$dest"
-omarchy-shell shell rescanPlugins
-omarchy plugin enable "$id"
+```sh
+omarchy plugin add "$PWD" --enable
 ```
 
-The radio tower appears in the right section of the bar. You can move it through Omarchy’s bar settings. This is a local install. It does not require root, a new shell instance, an account or an API key.
+Omarchy shows what it will install and adds a radio tower to the bar. Choose the right section or your preferred placement. If installing from a published GitHub repository, use its Git URL in place of `"$PWD"`. This checkout currently has no public SomaFM plugin URL.
+
+**Dependencies** are Python 3, PyGObject with GIO (`python-gobject` on Arch) and `curl`. Install `mpv` for background playback. Without mpv, the default is the legacy web player in your HTTPS browser.
+
+## Update
+
+```sh
+omarchy plugin update io.github.mapski.somafm-radio
+```
+
+For a local Git install, this pulls the latest committed changes from the source checkout. When upgrading from 1.0, restart the shell once with `omarchy restart shell` if you still see **Open in player** for mpv. That release had no playback service.
+
+## Uninstall
+
+```sh
+omarchy plugin remove io.github.mapski.somafm-radio
+```
+
+Removing or disabling the plugin stops its background mpv stream. Browser tabs and other apps you opened separately stay open. You can also delete the optional [channel cache](#network-and-storage).
 
 ## Listen
 
 1. Click the radio tower. **Channel** opens a searchable list. You can also press **/** inside the card to focus search. Type a station name, then press Enter or click a result.
 2. Choose **Player**. The initial selection is mpv if installed and otherwise **Legacy web player**. Desktop apps appear if they register as visible handlers for PLS playlists and accept URLs. A standalone mpv executable is also supported.
 3. Choose **Stream quality**. The menu pairs the station’s advertised quality with its codec. Some stations offer fewer editions. The official legacy player accepts a channel ID only, so quality reads **Web default** in that mode.
-4. Click **Open in player** or **Open legacy player**. Use that player for pause, stop and volume. Closing the popup leaves it running. The card closes after a successful handoff. Opening another station may create another player window, depending on the player’s settings.
+4. With mpv selected, click **Play radio**. Close the popup to keep listening. Reopen it and click **Stop radio** to end playback. Select another channel or edition and click **Play radio** to switch without overlapping streams. For other players use **Open in player** or **Open legacy player** and manage playback in that app.
 
 Groove Salad 2 is the initial station. Channel, player, quality and display choices are stored in this widget’s own Omarchy bar settings. The initial local quality is the highest MP3 edition if available. An unavailable edition falls back to one advertised by that station. A removed player falls back to mpv or the web player. The popup can also be opened with IPC.
 
@@ -37,10 +49,8 @@ omarchy-shell shell summon io.github.mapski.somafm-radio
 
 Compact uses a small waveform. Tuner places the selected channel on a decorative dial. Sleeve draws a record next to the station name. The footer switches between them. Each uses theme colors and keeps the same controls. [Compare the three design studies](docs/display-studies.svg) or view live captures of [Tuner](docs/previews/tuner.png) and [Sleeve](docs/previews/sleeve.png).
 
-## Dependencies and network
+## Network and storage
 
-- Omarchy shell with its scoped third-party bar API and native controls. Tested on Omarchy 4.6.1-1, Qt 6.12.1. Other releases have not been tested.
-- Python 3, PyGObject with GIO (`python-gobject` on Arch) and `curl`. Optional mpv or another URI-capable PLS handler. Web playback needs a browser registered for HTTPS. The local copy command uses rsync.
 - The first open reads the [official directory](https://somafm.com/channels.json) over HTTPS. A normalized copy under `${XDG_CACHE_HOME:-~/.cache}/io.github.mapski.somafm-radio/channels.json` lasts six hours. A later open can refresh it. **Refresh** fetches immediately. On a network failure, the last usable copy stays available. Listening still requires connectivity.
 - The plugin passes only an official station playlist URL or the official web-player URL to the selected app. It never embeds, records or restreams audio, downloads cover art, requests playback metadata separately or polls in the background. No listening history is stored by this plugin.
 
@@ -55,16 +65,6 @@ omarchy-shell shell rescanPlugins && omarchy plugin list --json
 ```
 
 The lint helper uses the installed Qt 6 binary, zero allowed warnings and Omarchy’s documented temporary `qs` import mapping. Its temporary link lives outside the plugin and is removed on exit. Node is only required for the selection tests. The GIO integration test uses a private desktop-app registry. No test replaces your default player. See [verification results](docs/verification.md).
-
-## Update and remove
-
-For a manual install, repeat the copy and rescan from an updated source directory. For a Git-installed copy with an upstream, use `omarchy plugin update io.github.mapski.somafm-radio`.
-
-```bash
-omarchy plugin remove io.github.mapski.somafm-radio
-```
-
-Remove the optional channel cache separately if desired. Removal leaves any separately opened browser or player alone.
 
 ## Credits and license
 

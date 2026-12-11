@@ -27,12 +27,17 @@ Ui.KeyboardPanel {
     readonly property var players: [{value:"web", label:root.tr.t("legacy")}].concat(root.installed)
     readonly property string playerId: Model.player(root.installed, root.preferences.player || "")
     readonly property var player: Model.pick(root.players, root.playerId, "web")
+    readonly property var facade: root.bar
+    readonly property var playback: root.facade?.shell?.serviceFor("io.github.mapski.somafm-radio") ?? null
+    readonly property bool managed: root.playerId === "mpv.desktop" || root.playerId === "mpv-cli"
+    readonly property bool sameStream: root.managed && !!root.edition && root.playback?.currentUrl === root.edition.url
     readonly property bool web: root.playerId === "web"
     readonly property var editions: root.station.editions.map(e => ({
         value:e.value, label:root.tr.t("edition").arg(root.tr.t(e.level)).arg(e.codec), url:e.url
     }))
     readonly property var edition: Model.pick(root.editions, root.preferences.quality, "mp3-highest")
     readonly property string notice: root.actionState ? root.tr.t(root.actionState)
+        : root.managed && root.playback?.failed ? root.tr.t("playFailed")
         : root.networkState ? root.tr.t(root.networkState)
         : root.checkedPlayers && root.preferences.player && root.preferences.player !== root.playerId
             ? root.tr.t("savedPlayerMissing").arg(root.player.label) : ""
@@ -50,6 +55,13 @@ Ui.KeyboardPanel {
     }
     function handoff() {
         if (!root.checkedPlayers || opener.running || (!root.web && !root.edition)) return
+        if (root.managed) {
+            if (!root.playback) { root.actionState = "openFailed"; return }
+            root.actionState = ""
+            if (root.sameStream) root.playback.stop()
+            else root.playback.play(root.playerId, root.station.value, root.edition.url)
+            return
+        }
         root.actionState = "opening"
         opener.exec(["python3", root.script, "open", root.playerId, root.station.value,
                      root.web ? "" : root.edition.url])
@@ -99,7 +111,10 @@ Ui.KeyboardPanel {
     readonly property Process opener: Process {
         onExited: code => {
             root.actionState = code === 0 ? "" : "openFailed"
-            if (code === 0) root.close()
+            if (code === 0) {
+                root.playback?.stop()
+                root.close()
+            }
         }
     }
 
@@ -230,11 +245,20 @@ Ui.KeyboardPanel {
                 bordered: true
                 focusable: true
                 foreground: root.fg
-                enabled: root.checkedPlayers && !root.opener.running && (root.web || !!root.edition)
+                enabled: root.checkedPlayers && !root.opener.running && (!root.managed || !!root.playback) && (root.web || !!root.edition)
                 opacity: enabled ? 1 : .55
-                iconText: root.web ? "↗" : "▶"
-                text: root.tr.t(root.web ? "openWeb" : "openLocal")
+                iconText: root.sameStream ? "■" : root.web ? "↗" : "▶"
+                text: root.tr.t(root.sameStream ? "stopRadio" : root.managed ? "playRadio" : root.web ? "openWeb" : "openLocal")
                 onClicked: root.handoff()
+            }
+            Ui.Button {
+                visible: !!root.playback?.currentUrl && !root.sameStream
+                width: form.width
+                focusable: true
+                foreground: root.fg
+                text: root.tr.t("stopRadio")
+                iconText: "■"
+                onClicked: root.playback.stop()
             }
             Text {
                 width: form.width

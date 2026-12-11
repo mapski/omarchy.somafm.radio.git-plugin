@@ -2,16 +2,23 @@
   "schemaVersion": 1,
   "id": "io.github.mapski.somafm-radio",
   "name": "SomaFM Radio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "mapski",
-  "description": "Choose a SomaFM station and stream quality, then listen in your preferred desktop player or SomaFM's legacy web player.",
-  "kinds": ["bar-widget"],
-  "entryPoints": {"barWidget": "BarWidget.qml"},
+  "description": "Play SomaFM in the background with mpv, or listen in your preferred desktop player or the legacy web player.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "service": "Playback.qml"
+  },
   "barWidget": {
     "displayName": "SomaFM Radio",
     "description": "Open the station and player picker",
     "category": "Media",
     "allowMultiple": false,
     "defaultSection": "right"
-  }
+  },
+  "license": "MIT"
 }
