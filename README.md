@@ -6,23 +6,15 @@ Listen to SomaFM from the Omarchy bar. With mpv, audio plays in the background a
 
 ## Install
 
-Run this from the root of this Git checkout on Omarchy 4.6+.
+On Omarchy 4.6 or later, run this command in a terminal.
 
 ```sh
-omarchy plugin add "$PWD" --enable
+omarchy plugin add https://github.com/mapski/omarchy.somafm.radio.git-plugin.git --enable
 ```
 
-Omarchy shows what it will install and adds a radio tower to the bar. Choose the right section or your preferred placement. If installing from a published GitHub repository, use its Git URL in place of `"$PWD"`. This checkout currently has no public SomaFM plugin URL.
+Choose a bar section when Omarchy prompts you. Click the radio tower to select a station and player.
 
 **Dependencies** are Python 3, PyGObject with GIO (`python-gobject` on Arch) and `curl`. Install `mpv` for background playback. Without mpv, the default is the legacy web player in your HTTPS browser.
-
-## Update
-
-```sh
-omarchy plugin update io.github.mapski.somafm-radio
-```
-
-For a local Git install, this pulls the latest committed changes from the source checkout. When upgrading from 1.0, restart the shell once with `omarchy restart shell` if you still see **Open in player** for mpv. That release had no playback service.
 
 ## Uninstall
 
@@ -30,7 +22,15 @@ For a local Git install, this pulls the latest committed changes from the source
 omarchy plugin remove io.github.mapski.somafm-radio
 ```
 
-Removing or disabling the plugin stops its background mpv stream. Browser tabs and other apps you opened separately stay open. You can also delete the optional [channel cache](#network-and-storage).
+This removes the plugin from the bar and deletes its installed Git checkout. Removal or disabling also stops the plugin’s background mpv stream. Browser tabs and other apps you opened separately stay open. You can also delete the optional [channel cache](#network-and-storage).
+
+## Update
+
+```sh
+omarchy plugin update io.github.mapski.somafm-radio
+```
+
+Omarchy fetches updates from the Git repository you installed from. When upgrading from 1.0, restart the shell once with `omarchy restart shell` if you still see **Open in player** for mpv. That release had no playback service.
 
 ## Listen
 
@@ -75,6 +75,6 @@ The lint helper uses the installed Qt 6 binary, zero allowed warnings and Omarch
 
 ## Credits and license
 
-This independent personal-listening launcher has original code and artwork under the [MIT license](LICENSE). The license covers the plugin only. SomaFM owns its name and programming. See [SomaFM’s terms](https://somafm.com/contact/tos.html) before public distribution. No affiliation, endorsement, or marketplace verification is implied.
+This independent personal-listening launcher has original code and artwork under the [MIT license](LICENSE). The license covers the plugin only. SomaFM owns its name and programming. SomaFM’s [terms for third-party applications](https://somafm.com/contact/tos.html) say it is not approving new third-party clients. The MIT license grants no rights to SomaFM’s name, streams or metadata. No affiliation, endorsement, or marketplace verification is implied.
 
 [Joshua Warren’s SomaFM plugin](https://github.com/joshuaswarren/omarchy-somafm/tree/fc07e3b683dd385011741a4363f91dc7f88e28ce) was the functional reference. This implementation uses external player handoff, per-station stream editions, scoped settings, and the Qt 6.12 theme API.
