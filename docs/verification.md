@@ -1,5 +1,9 @@
 # Local verification
 
+## Version 1.2.1
+
+The offscreen Qt Quick tests measure the title’s position through a full scroll cycle. They cover the end of a long title, a stationary short title, a new track with the same width, closing the popup, switching to a wider layout, right-to-left text and wrapping under reduced motion. The decoder test includes a multibyte title longer than 512 bytes. Run the commands in the root README to repeat the checks.
+
 ## Version 1.2.0
 
 - Played Groove Salad 2 from the installed Compact popup on Omarchy 4.6.1-1. The horizontal bar showed 256 kb/s. The popup showed MP3, 44.1 kHz, two channels and the ICY track title when it arrived. Closing the popup kept the same mpv process alive. Stop ended it and returned the popup to its idle state.

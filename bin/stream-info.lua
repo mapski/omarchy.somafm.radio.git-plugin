@@ -7,9 +7,13 @@ local function tag(tags, ...)
     for i = 1, select("#", ...) do
         local value = tags[select(i, ...)]
         if type(value) == "string" and value:find("%S") then
-            if #value <= 512 then return value end
+            -- ICY metadata blocks can hold up to 4,080 bytes. Preserve a full
+            -- broadcast title while bounding unexpectedly large local file tags.
+            if #value <= 4096 then return value end
             -- Finish on a UTF-8 boundary.
-            return value:sub(1, 512):gsub("[\194-\244][\128-\191]*$", "")
+            local cut = 4096
+            while value:byte(cut + 1) >= 128 and value:byte(cut + 1) < 192 do cut = cut - 1 end
+            return value:sub(1, cut) .. "…"
         end
     end
 end

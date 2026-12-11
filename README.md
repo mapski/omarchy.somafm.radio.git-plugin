@@ -51,7 +51,7 @@ omarchy-shell shell summon io.github.mapski.somafm-radio
 
 ## Live stream information
 
-During built-in mpv playback, the horizontal bar shows the current audio bitrate. Hover over the radio icon on either bar orientation for the station, track and audio details. Open the popup to see the same readings. Its header follows the station actually playing while you browse for the next one.
+The pinned radio icon stays the same size during playback. Click it to see the station, song and live audio details. A long artist or song title pauses at the beginning, scrolls through the last character, then repeats. Short titles stay still. With Omarchy’s reduced-motion setting, long titles wrap onto additional lines. The header follows the station actually playing while you browse for the next one.
 
 The readout uses mpv’s measured audio bitrate in kb/s, decoder codec, sample rate in kHz and channel count. It updates about once a second as values change. Track and artist appear when the stream supplies them. Missing values stay hidden. Browser tabs and other desktop players manage their own playback and do not supply these readings to this plugin.
 
@@ -67,6 +67,7 @@ omarchy plugin validate "$PWD"
 tests/lint.sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 node --test tests/model.test.mjs
+QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/qml
 omarchy-shell shell rescanPlugins && omarchy plugin list --json
 ```
 

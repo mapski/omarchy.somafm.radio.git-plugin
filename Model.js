@@ -14,11 +14,11 @@ function look(value) {
 
 // Each line is a complete snapshot from our player. Missing values must clear.
 function streamReading(line) {
-    if (typeof line !== "string" || line.length > 8192) return null
+    if (typeof line !== "string" || line.length > 65536) return null
     let s
     try { s = JSON.parse(line) } catch (_) { return null }
     if (s?.kind !== "somafm-stream") return null
-    const clean = t => typeof t === "string" ? t.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, 180) : ""
+    const clean = t => typeof t === "string" ? t.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim() : ""
     const positive = n => Number.isFinite(n) && n > 0
     const bitrate = positive(s.bitsPerSecond) ? Math.round(s.bitsPerSecond / 1000) + " kb/s" : ""
     const codec = clean(s.codec).replace(/^mp3(?:float)?$/i, "mp3").toUpperCase()

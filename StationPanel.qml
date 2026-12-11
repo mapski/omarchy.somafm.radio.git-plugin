@@ -151,7 +151,7 @@ Ui.KeyboardPanel {
                 id: header
                 width: form.width
                 height: Math.max(Commons.Style.space(root.compact ? (root.listening ? 49 : 40) : 94),
-                    heroRow.implicitHeight + Commons.Style.space(root.compact ? 6 : (root.listening ? 23 : 36)))
+                    heroRow.implicitHeight + Commons.Style.space(root.compact ? 6 : (root.listening ? (Commons.Style.reduceMotion ? 30 : 23) : 36)))
                 radius: Commons.Style.cornerRadius
                 color: Qt.tint(root.popupPalette.background, Qt.alpha(root.accent, .09))
                 Row {
@@ -188,10 +188,10 @@ Ui.KeyboardPanel {
                             font.letterSpacing: root.listening ? 0 : Commons.Style.space(2)
                             font.bold: true
                         }
-                        Text {
+                        TrackTitle {
                             width: parent.width
-                            elide: Text.ElideRight
-                            textFormat: Text.PlainText
+                            active: root.open && root.visible && root.listening && !!root.reading?.track
+                            reduceMotion: Commons.Style.reduceMotion
                             text: root.reading?.track || root.broadcastName
                             font.family: root.typeScale.family
                             font.pixelSize: root.compact ? root.typeScale.subtitle : root.typeScale.display

@@ -42,3 +42,9 @@ test("each reading clears missing fields and rejects unrelated output", () => {
   assert.equal(s.track,"");
   assert.equal(s.buffering,true);
 });
+
+test("the complete broadcast title survives beyond the old display limit", () => {
+  const title = "Variations 🎵 ".repeat(48) + "Finale";
+  const s = m.streamReading(JSON.stringify({kind:"somafm-stream", title, artist:"Ensemble"}));
+  assert.equal(s.track, "Ensemble — " + title);
+});
