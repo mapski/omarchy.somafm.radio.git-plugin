@@ -2,7 +2,7 @@
 
 Listen to SomaFM from the Omarchy bar. With mpv, audio plays in the background and the popup has Play and Stop controls. You can also choose another graphical player or SomaFM’s legacy web player.
 
-![Compact popup with Groove Salad Classic, mpv and a stream-quality selector](docs/previews/compact.png)
+![Compact popup playing Groove Salad 2 with live MP3 bitrate, sample rate and channel count](docs/previews/compact.png)
 
 ## Install
 
@@ -47,12 +47,18 @@ omarchy-shell shell summon io.github.mapski.somafm-radio
 
 ## Displays
 
-Compact uses a small waveform. Tuner places the selected channel on a decorative dial. Sleeve draws a record next to the station name. The footer switches between them. Each uses theme colors and keeps the same controls. [Compare the three design studies](docs/display-studies.svg) or view live captures of [Tuner](docs/previews/tuner.png) and [Sleeve](docs/previews/sleeve.png).
+[Compact](docs/previews/compact.png) uses a narrow card, smaller type and a short waveform. [Tuner](docs/previews/tuner.png) keeps its full-size dial and controls. Switch between them in the footer. A retired display preference opens Compact.
+
+## Live stream information
+
+During built-in mpv playback, the horizontal bar shows the current audio bitrate. Hover over the radio icon on either bar orientation for the station, track and audio details. Open the popup to see the same readings. Its header follows the station actually playing while you browse for the next one.
+
+The readout uses mpv’s measured audio bitrate in kb/s, decoder codec, sample rate in kHz and channel count. It updates about once a second as values change. Track and artist appear when the stream supplies them. Missing values stay hidden. Browser tabs and other desktop players manage their own playback and do not supply these readings to this plugin.
 
 ## Network and storage
 
 - The first open reads the [official directory](https://somafm.com/channels.json) over HTTPS. A normalized copy under `${XDG_CACHE_HOME:-~/.cache}/io.github.mapski.somafm-radio/channels.json` lasts six hours. A later open can refresh it. **Refresh** fetches immediately. On a network failure, the last usable copy stays available. Listening still requires connectivity.
-- The plugin passes only an official station playlist URL or the official web-player URL to the selected app. It never embeds, records or restreams audio, downloads cover art, requests playback metadata separately or polls in the background. No listening history is stored by this plugin.
+- The plugin passes only an official station playlist URL or the official web-player URL to the selected app. It never embeds, records or restreams audio, downloads cover art, requests playback metadata separately or polls SomaFM for statistics. The bundled Lua script reads properties inside the running mpv process and writes changes to the shell over its existing output pipe. Stopping playback clears the readings. No listening history is stored by this plugin.
 
 ## Verification
 
@@ -64,7 +70,7 @@ node --test tests/model.test.mjs
 omarchy-shell shell rescanPlugins && omarchy plugin list --json
 ```
 
-The lint helper uses the installed Qt 6 binary, zero allowed warnings and Omarchy’s documented temporary `qs` import mapping. Its temporary link lives outside the plugin and is removed on exit. Node is only required for the selection tests. The GIO integration test uses a private desktop-app registry. No test replaces your default player. See [verification results](docs/verification.md).
+The lint helper uses the installed Qt 6 binary, zero allowed warnings and Omarchy’s documented temporary `qs` import mapping. Its temporary link lives outside the plugin and is removed on exit. Node runs the display and selection tests. The offline decoder integration test uses mpv and FFmpeg to play two generated clips silently. The GIO integration test uses a private desktop-app registry. No test replaces your default player. See [verification results](docs/verification.md).
 
 ## Credits and license
 

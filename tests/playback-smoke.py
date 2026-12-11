@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as tmp:
     apps = json.loads(subprocess.check_output([sys.executable,root/"bin/radio.py","players"],env=env))
     player = next(a["value"] for a in apps if a["value"] in ("mpv.desktop","mpv-cli"))
     proc = subprocess.Popen([sys.executable,root/"bin/radio.py","open",player,"groovesalad2",url],
-                            stdin=subprocess.DEVNULL, env=env)
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, env=env)
     try:
         deadline = time.monotonic() + 20
         while not ipc.exists():
@@ -42,10 +42,12 @@ with tempfile.TemporaryDirectory() as tmp:
                     clients = json.loads(subprocess.check_output(["hyprctl","clients","-j"]))
                     assert not any(w["pid"] == proc.pid for w in clients), "mpv mapped a desktop window"
                 pos = prop("time-pos")
-                if pos is not None and pos > .4:
+                if pos is not None and pos > 2.2:
                     assert prop("pid") == proc.pid and prop("current-vo") is None
                     assert not prop("terminal") and prop("current-ao") == "null"
-                    print(f"Decoded {prop('audio-codec-name')} at {prop('audio-params/samplerate')} Hz without a player window")
+                    codec = prop("audio-codec-name")
+                    rate = prop("audio-params/samplerate")
+                    channels = prop("audio-params/channel-count")
                     break
                 time.sleep(.1)
             else:
@@ -53,4 +55,9 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         if proc.poll() is None:
             proc.terminate()
-        proc.wait(timeout=5)
+        output, _ = proc.communicate(timeout=5)
+    readings = [json.loads(line) for line in output.splitlines() if line.startswith("{")]
+    assert any(r.get("kind") == "somafm-stream" and r.get("codec") == codec
+               and r.get("sampleRate") == rate and r.get("channels") == channels
+               and r.get("bitsPerSecond", 0) > 0 for r in readings), readings
+    print(f"Decoded {codec} at {rate} Hz, {channels} channels. Live readings matched mpv and no player window opened.")

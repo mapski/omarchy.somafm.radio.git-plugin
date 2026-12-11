@@ -27,8 +27,16 @@ Ui.KeyboardPanel {
     readonly property var players: [{value:"web", label:root.tr.t("legacy")}].concat(root.installed)
     readonly property string playerId: Model.player(root.installed, root.preferences.player || "")
     readonly property var player: Model.pick(root.players, root.playerId, "web")
-    readonly property var facade: root.bar
-    readonly property var playback: root.facade?.shell?.serviceFor("io.github.mapski.somafm-radio") ?? null
+    required property var playback
+    readonly property bool compact: root.design === "compact"
+    readonly property bool listening: !!root.playback?.currentUrl
+    readonly property var reading: root.playback?.reading ?? null
+    readonly property string broadcastName: root.listening ? root.playback.stationLabel : root.station.label
+    readonly property string streamStatus: root.reading?.buffering ? root.tr.t("buffering")
+        : root.reading?.details ? root.tr.t("onAir") : root.tr.t("connecting")
+    readonly property var spacingScale: Commons.Style.spacing
+    readonly property int controlHeight: root.compact ? Math.max(root.typeScale.body + Commons.Style.space(8),
+        root.spacingScale.controlHeight - Commons.Style.space(5)) : root.spacingScale.controlHeight
     readonly property bool managed: root.playerId === "mpv.desktop" || root.playerId === "mpv-cli"
     readonly property bool sameStream: root.managed && !!root.edition && root.playback?.currentUrl === root.edition.url
     readonly property bool web: root.playerId === "web"
@@ -42,7 +50,8 @@ Ui.KeyboardPanel {
         : root.checkedPlayers && root.preferences.player && root.preferences.player !== root.playerId
             ? root.tr.t("savedPlayerMissing").arg(root.player.label) : ""
     focusTarget: scroll
-    contentWidth: root.fittedContentWidth(Commons.Style.space(360))
+    padding: root.compact ? Commons.Style.space(8) : root.spacingScale.popupPadding
+    contentWidth: root.fittedContentWidth(Commons.Style.space(root.compact ? 294 : 360))
     contentHeight: root.fittedContentHeight(form.implicitHeight)
     property bool ready: false
     function reload(force: bool) {
@@ -59,7 +68,7 @@ Ui.KeyboardPanel {
             if (!root.playback) { root.actionState = "openFailed"; return }
             root.actionState = ""
             if (root.sameStream) root.playback.stop()
-            else root.playback.play(root.playerId, root.station.value, root.edition.url)
+            else root.playback.play(root.playerId, root.station.value, root.edition.url, root.station.label)
             return
         }
         root.actionState = "opening"
@@ -136,55 +145,69 @@ Ui.KeyboardPanel {
         Column {
             id: form
             width: scroll.width
-            spacing: Commons.Style.space(8)
+            spacing: Commons.Style.space(root.compact ? 4 : 8)
 
             Rectangle {
                 id: header
                 width: form.width
-                height: Commons.Style.space(root.design === "tuner" ? 94 : root.design === "sleeve" ? 80 : 58)
+                height: Math.max(Commons.Style.space(root.compact ? (root.listening ? 49 : 40) : 94),
+                    heroRow.implicitHeight + Commons.Style.space(root.compact ? 6 : (root.listening ? 23 : 36)))
                 radius: Commons.Style.cornerRadius
                 color: Qt.tint(root.popupPalette.background, Qt.alpha(root.accent, .09))
                 Row {
                     id: heroRow
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.leftMargin: Commons.Style.space(12)
+                    anchors.leftMargin: Commons.Style.space(root.compact ? 8 : 12)
                     anchors.rightMargin: anchors.leftMargin
                     anchors.top: parent.top
                     anchors.topMargin: root.design === "tuner" ? Commons.Style.space(9) : (header.height - height) / 2
-                    spacing: Commons.Style.space(12)
+                    spacing: Commons.Style.space(root.compact ? 7 : 12)
                     RadioArt {
                         id: iconArt
                         visible: root.design !== "tuner"
                         design: root.design
                         station: root.station.value
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Commons.Style.space(root.design === "sleeve" ? 63 : 44)
-                        height: Commons.Style.space(root.design === "sleeve" ? 63 : 30)
+                        width: Commons.Style.space(26)
+                        height: Commons.Style.space(19)
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         width: heroRow.width - (iconArt.visible ? iconArt.width + heroRow.spacing : 0)
-                        spacing: Commons.Style.space(3)
+                        spacing: Commons.Style.space(root.compact ? 0 : 3)
                         Text {
                             textFormat: Text.PlainText
-                            text: "SOMAFM"
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: root.listening ? root.streamStatus + " · " + root.broadcastName : "SOMAFM"
                             color: root.fg
                             opacity: .78
                             font.family: root.typeScale.family
                             font.pixelSize: root.typeScale.caption
-                            font.letterSpacing: Commons.Style.space(2)
+                            font.letterSpacing: root.listening ? 0 : Commons.Style.space(2)
                             font.bold: true
                         }
                         Text {
                             width: parent.width
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
-                            text: root.station.label
+                            text: root.reading?.track || root.broadcastName
                             font.family: root.typeScale.family
-                            font.pixelSize: root.design === "compact" ? root.typeScale.heading : root.typeScale.display
+                            font.pixelSize: root.compact ? root.typeScale.subtitle : root.typeScale.display
                             font.bold: true
                             color: root.fg
+                        }
+                        Text {
+                            visible: text !== ""
+                            width: parent.width
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            text: root.reading?.details || ""
+                            color: root.fg
+                            opacity: .86
+                            font.family: root.typeScale.family
+                            font.pixelSize: root.compact ? root.typeScale.caption : root.typeScale.bodySmall
                         }
                     }
                 }
@@ -196,12 +219,13 @@ Ui.KeyboardPanel {
                     anchors.right: heroRow.right
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: Commons.Style.space(8)
-                    height: Commons.Style.space(24)
+                    height: Commons.Style.space(root.listening ? 10 : 24)
                 }
             }
 
             Ui.SearchableDropdown {
                 id: channel
+                rowHeight: root.controlHeight
                 width: form.width
                 label: root.tr.t("channel")
                 options: root.stations
@@ -215,9 +239,10 @@ Ui.KeyboardPanel {
             Row {
                 id: choices
                 width: form.width
-                spacing: Commons.Style.space(8)
+                spacing: Commons.Style.space(root.compact ? 4 : 8)
                 Ui.Dropdown {
                     id: playerMenu
+                    rowHeight: root.controlHeight
                     width: Math.floor((choices.width - choices.spacing)*.53)
                     label: root.tr.t("player")
                     options: root.players
@@ -226,6 +251,7 @@ Ui.KeyboardPanel {
                 }
                 Ui.Dropdown {
                     id: quality
+                    rowHeight: root.controlHeight
                     width: choices.width - playerMenu.width - choices.spacing
                     label: root.tr.t("quality")
                     readonly property var unavailable: [{value:"auto", label:root.tr.t(root.web ? "webQuality" : "noQuality")}]
@@ -240,7 +266,9 @@ Ui.KeyboardPanel {
 
             Ui.Button {
                 width: form.width
-                height: Math.max(implicitHeight, Commons.Style.space(32))
+                height: Math.max(implicitHeight, Commons.Style.space(root.compact ? 25 : 32))
+                fontSize: root.compact ? root.typeScale.bodySmall : root.typeScale.body
+                verticalPadding: root.compact ? Commons.Style.space(2) : root.spacingScale.controlPaddingY
                 selected: true
                 bordered: true
                 focusable: true
@@ -279,13 +307,13 @@ Ui.KeyboardPanel {
                     spacing: Commons.Style.space(2)
                     anchors.verticalCenter: parent.verticalCenter
                     Repeater {
-                    model: ["compact", "tuner", "sleeve"]
+                    model: ["compact", "tuner"]
                     delegate: Ui.Button {
                         required property string modelData
                         text: root.tr.t(modelData)
                         selected: root.design === modelData
                         focusable: true
-                        fontSize: root.typeScale.bodySmall
+                        fontSize: root.compact ? root.typeScale.caption : root.typeScale.bodySmall
                         foreground: root.fg
                         horizontalPadding: Commons.Style.space(7)
                         onClicked: root.setChoice("display", modelData)
@@ -298,7 +326,7 @@ Ui.KeyboardPanel {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.tr.t("refresh")
                     iconText: "↻"
-                    fontSize: root.typeScale.bodySmall
+                    fontSize: root.compact ? root.typeScale.caption : root.typeScale.bodySmall
                     foreground: root.fg
                     focusable: true
                     enabled: !root.directoryJob.running

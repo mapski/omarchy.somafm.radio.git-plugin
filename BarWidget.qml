@@ -9,6 +9,8 @@ Ui.BarWidget {
     readonly property var facade: root.bar
     readonly property color barForeground: root.facade?.barForeground ?? Commons.Color.foreground
     readonly property bool locked: root.facade?.sessionLocked ?? false
+    readonly property var playback: root.facade?.shell?.serviceFor(root.moduleName) ?? null
+    readonly property var reading: root.playback?.reading ?? null
     property bool opened: false
     property bool activated: false
 
@@ -41,7 +43,10 @@ Ui.BarWidget {
         bar: root.bar
         foreground: root.barForeground
         text: "󰐻"
-        tooltipText: "SomaFM"
+        labelText: !root.vertical && !root.locked ? (root.reading?.bitrate || "") : ""
+        tooltipText: !root.locked && root.playback?.currentUrl
+            ? [root.playback.stationLabel, root.reading?.track, root.reading?.details].filter(Boolean).join("\n")
+            : "SomaFM"
         onPressed: root.togglePanel()
     }
 
@@ -54,6 +59,7 @@ Ui.BarWidget {
                 owner: root
                 open: root.opened
                 preferences: root.settings
+                playback: root.playback
                 onPreference: (key, value) => root.remember(key, value)
             }
         }

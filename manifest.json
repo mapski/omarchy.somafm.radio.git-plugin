@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "io.github.mapski.somafm-radio",
   "name": "SomaFM Radio",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "mapski",
-  "description": "Play SomaFM in the background with mpv, or listen in your preferred desktop player or the legacy web player.",
+  "description": "Listen to SomaFM with live mpv stream details, or open a station in your preferred player.",
   "kinds": [
     "service",
     "bar-widget"

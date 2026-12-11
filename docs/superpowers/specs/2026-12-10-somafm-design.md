@@ -2,15 +2,14 @@
 
 The right bar gets a small radio mark. Opening it shows the selected station and a searchable channel dropdown, followed by the player, the available stream qualities, and one playback action. The initial station is Groove Salad 2. Opening the popup never starts audio.
 
-## Three display ideas
+## Display ideas
 
 | Display | Mockup of the header | When to use it |
 | --- | --- | --- |
 | Compact (chosen default) | `▂▆▃█▅▂   Groove Salad 2` | A short, quiet card with the controls directly underneath. |
 | Tuner | `╵╵╵┃╵╵╵╵  Groove Salad 2` | A receiver dial with a marker that moves when the selected station changes. |
-| Sleeve | `◎   Groove Salad 2` | Original record artwork beside the station name, with room for a larger illustration. |
 
-All three use the user's theme, original vector graphics and the same controls. The bar icon fits a vertical bar. The graphics identify the selected station and make no claim that audio is playing.
+Both use the user's theme, original vector graphics and the same controls. The bar icon fits a vertical bar. The graphics identify the selected station and make no claim that audio is playing.
 
 ## Player and data behavior
 

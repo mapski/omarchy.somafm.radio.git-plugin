@@ -1,5 +1,11 @@
 # Local verification
 
+## Version 1.2.0
+
+- Played Groove Salad 2 from the installed Compact popup on Omarchy 4.6.1-1. The horizontal bar showed 256 kb/s. The popup showed MP3, 44.1 kHz, two channels and the ICY track title when it arrived. Closing the popup kept the same mpv process alive. Stop ended it and returned the popup to its idle state.
+- Cropped both layouts directly from the running shell at 2×. Tuner kept its previous 360 × 327 logical pixels during playback. Compact measured 294 × 235 during playback and about 294 × 223 at rest. The old Compact measured 360 × 291 at rest. Measurements depend on the theme and text scale.
+- The 19 Python and seven JavaScript tests cover two generated tracks with different tags and formats, unit conversions, absent readings and migration of a retired display preference. The opt-in network smoke test also compared the readout with the decoder’s properties for a live AAC stream.
+
 ## Version 1.1.0
 
 On the installed Omarchy 4.6.1-1 desktop, the old mpv desktop entry reproduced the reported 1,261 × 1,386 window. Its built-in pseudo-GUI profile sets `force-window=yes`. Version 1.1.0 runs audio-only mpv as a child of the plugin’s own shell service.

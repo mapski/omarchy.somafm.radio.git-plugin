@@ -22,7 +22,23 @@ test("station and quality fallbacks only choose advertised items", () => {
   assert.equal(m.pick([],"missing",""),null);
 });
 test("unknown display reverts to Compact", () => {
-  assert.equal(m.look("sleeve"),"sleeve");
+  assert.equal(m.look("sleeve"),"compact");
   assert.equal(m.look("tuner"),"tuner");
   assert.equal(m.look("removed"),"compact");
+});
+
+test("convert measured bitrate and sample rate into display units", () => {
+  const s = m.streamReading(JSON.stringify({kind:"somafm-stream",bitsPerSecond:127940,
+    codec:"mp3float",sampleRate:44100,channels:2,artist:"Juno",title:"  Waves\nApart  "}));
+  assert.equal(s.bitrate,"128 kb/s");
+  assert.equal(s.details,"128 kb/s · MP3 · 44.1 kHz · 2 ch");
+  assert.equal(s.track,"Juno — Waves Apart");
+});
+test("each reading clears missing fields and rejects unrelated output", () => {
+  for (const line of ["log line", "null", '{"kind":"another-script"}']) assert.equal(m.streamReading(line),null);
+  const s = m.streamReading('{"kind":"somafm-stream","bitsPerSecond":-1,"codec":"aac","buffering":true}');
+  assert.equal(s.details,"AAC");
+  assert.equal(s.bitrate,"");
+  assert.equal(s.track,"");
+  assert.equal(s.buffering,true);
 });

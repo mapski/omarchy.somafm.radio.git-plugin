@@ -112,7 +112,7 @@ def handlers():
     return result
 
 def players():
-    return [dict(value=k, label=safe_label(app.get_display_name()) if app else "mpv")
+    return [dict(value=k, label="mpv" if k in {"mpv.desktop", "mpv-cli"} else safe_label(app.get_display_name()))
             for k, app in handlers().items()]
 
 def open_player(player, station, url):
@@ -129,7 +129,8 @@ def open_player(player, station, url):
             # owns the player PID and its Stop action affects only our stream.
             os.execvp("mpv", ["mpv", "--player-operation-mode=cplayer", "--no-video",
                               "--force-window=no", "--no-terminal", "--audio-display=no",
-                              "--idle=no", "--keep-open=no", "--", url])
+                              "--idle=no", "--keep-open=no",
+                              f"--script={Path(__file__).with_name('stream-info.lua').resolve()}", "--", url])
             return
         ok = installed[player].launch_uris([url], None)
     if not ok:

@@ -16,7 +16,6 @@
   "opening": "Opening…",
   "refresh": "Refresh",
   "compact": "Compact",
-  "sleeve": "Sleeve",
   "tuner": "Tuner",
   "highest": "Highest",
   "high": "High",
@@ -27,5 +26,8 @@
   "savedPlayerMissing": "Saved player unavailable. Using %1.",
   "playRadio": "Play radio",
   "stopRadio": "Stop radio",
-  "playFailed": "Playback ended unexpectedly. Check your connection and try again."
+  "playFailed": "Playback ended unexpectedly. Check your connection and try again.",
+  "onAir": "ON AIR",
+  "buffering": "Buffering",
+  "connecting": "Connecting"
 }

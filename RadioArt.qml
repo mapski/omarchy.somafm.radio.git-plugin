@@ -7,12 +7,11 @@ Canvas {
     required property string design
     required property string station
     property color ink: Commons.Color.accent
-    readonly property var popupPalette: Commons.Color.popups
-    property color paper: art.popupPalette.background
     onDesignChanged: requestPaint()
     onStationChanged: requestPaint()
     onInkChanged: requestPaint()
-    onPaperChanged: requestPaint()
+    onWidthChanged: requestPaint()
+    onHeightChanged: requestPaint()
     onPaint: {
         const ctx = getContext("2d")
         ctx.reset()
@@ -40,19 +39,6 @@ Canvas {
             stroke(x, h*.08, x, h*.94)
             ctx.fillStyle = ink
             ctx.beginPath(); ctx.moveTo(x-4,0); ctx.lineTo(x+4,0); ctx.lineTo(x,5); ctx.fill()
-        } else if (design === "sleeve") {
-            const s = Math.min(w,h), cx = w*.52, cy = h*.5
-            ctx.fillStyle = paper
-            ctx.beginPath(); ctx.arc(cx, cy, s*.47, 0, Math.PI*2); ctx.fill()
-            for (let i=0; i<14; ++i) {
-                ctx.globalAlpha = i%4 === 0 ? .92 : .36
-                ctx.lineWidth = s*(i%4 === 0 ? .014 : .008)
-                ctx.beginPath(); ctx.arc(cx, cy, s*(.46-i*.023),0,Math.PI*2); ctx.stroke()
-            }
-            ctx.fillStyle = ink; ctx.globalAlpha = .9
-            ctx.beginPath(); ctx.arc(cx, cy, s*.137, 0, Math.PI*2); ctx.fill()
-            ctx.fillStyle = paper
-            ctx.beginPath(); ctx.arc(cx, cy, s*.025, 0, Math.PI*2); ctx.fill()
         } else {
             const n=15, dx=w/(n+1)
             ctx.lineWidth = dx*.58

@@ -70,6 +70,12 @@ class Players(unittest.TestCase):
         with patch.object(radio.Gio.AppInfo, "get_all_for_type", return_value=[bad,good,good]):
             self.assertEqual(list(radio.handlers()), ["mpv.desktop"])
 
+    def test_mpv_fits_the_compact_player_picker(self):
+        app = Mock()
+        app.get_display_name.return_value = "mpv Media Player"
+        with patch.object(radio, "handlers", return_value={"mpv.desktop": app}):
+            self.assertEqual(radio.players(), [{"value": "mpv.desktop", "label": "mpv"}])
+
     def test_legacy_uses_official_station_route(self):
         with patch.object(radio.Gio.AppInfo, "launch_default_for_uri", return_value=True) as launch:
             radio.open_player("web", "groovesalad2", "")
