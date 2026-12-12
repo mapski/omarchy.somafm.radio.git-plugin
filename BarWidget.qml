@@ -20,10 +20,10 @@ Ui.BarWidget {
     }
     function close() { root.opened = false }
     function togglePanel() { if (root.opened) root.close(); else root.open() }
-    function remember(key: string, value: string) {
-        const entry = Object.assign({}, root.settings)
+    function remember(key: string, value: var) {
+        const entry = key === "reset" ? {} : Object.assign({}, root.settings)
         entry.id = root.moduleName
-        entry[key] = value
+        if (key !== "reset") entry[key] = value
         root.settings = entry
         root.facade?.shell?.updateEntryInline(root.moduleName, entry)
     }

@@ -24,6 +24,7 @@ local function report()
         tags[k:lower()] = v
     end
     local audio = mp.get_property_native("audio-params") or {}
+    local cache = mp.get_property_number("demuxer-cache-duration")
     local data = utils.format_json({
         kind = "somafm-stream",
         title = tag(tags, "icy-title", "streamtitle", "title"),
@@ -32,6 +33,8 @@ local function report()
         sampleRate = audio.samplerate,
         channels = audio["channel-count"],
         bitsPerSecond = mp.get_property_number("audio-bitrate"),
+        cacheSeconds = cache and math.floor(cache * 10 + 0.5) / 10,
+        volume = mp.get_property_number("volume"),
         buffering = mp.get_property_bool("paused-for-cache", false)
     })
     if data and data ~= previous then

@@ -115,7 +115,7 @@ def players():
     return [dict(value=k, label="mpv" if k in {"mpv.desktop", "mpv-cli"} else safe_label(app.get_display_name()))
             for k, app in handlers().items()]
 
-def open_player(player, station, url):
+def open_player(player, station, url, volume=None, wait=None):
     if not isinstance(station, str) or not STATION.fullmatch(station):
         raise ValueError("invalid channel")
     if player == "web":
@@ -125,11 +125,20 @@ def open_player(player, station, url):
         if player not in installed or not valid_playlist(station, url):
             raise ValueError("invalid player or playlist")
         if player in {"mpv.desktop", "mpv-cli"}:
+            controls = []
+            if volume is not None or wait is not None:
+                if not re.fullmatch(r"(?:[0-9]{1,2}|100)", str(volume)) or wait not in ("1", "3", "6"):
+                    raise ValueError("invalid playback controls")
+                # Only the managed player has a persistent input pipe. No
+                # listening socket or process-wide audio settings are needed.
+                controls = ["--input-ipc-client=fd://0", f"--volume={volume}",
+                            "--cache=yes", "--cache-pause=yes", f"--cache-pause-wait={wait}",
+                            "--network-timeout=12"]
             # The desktop entry forces a window. Replace this helper so Quickshell
             # owns the player PID and its Stop action affects only our stream.
             os.execvp("mpv", ["mpv", "--player-operation-mode=cplayer", "--no-video",
                               "--force-window=no", "--no-terminal", "--audio-display=no",
-                              "--idle=no", "--keep-open=no",
+                              "--idle=no", "--keep-open=no", *controls,
                               f"--script={Path(__file__).with_name('stream-info.lua').resolve()}", "--", url])
             return
         ok = installed[player].launch_uris([url], None)
@@ -141,7 +150,7 @@ def main(args):
         return players()
     if args in (["directory"], ["refresh"]):
         return cached_directory(args == ["refresh"])
-    if len(args) == 4 and args[0] == "open":
+    if len(args) in (4, 6) and args[0] == "open":
         open_player(*args[1:])
         return {"ok": True}
     raise ValueError("unknown action")

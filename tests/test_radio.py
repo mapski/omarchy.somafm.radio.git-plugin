@@ -60,6 +60,17 @@ class Directory(unittest.TestCase):
         self.assertEqual(args[-1], "https://somafm.com/channels.json")
 
 class Players(unittest.TestCase):
+    def test_scoped_volume_and_buffering(self):
+        with patch.object(radio,"handlers", return_value={"mpv-cli":None}), patch.object(radio.os,"execvp") as launch:
+            radio.open_player("mpv-cli", "groovesalad2", playlist()["url"], "36", "6")
+            args = launch.call_args.args[1]
+            for arg in ["--volume=36", "--cache-pause-wait=6", "--input-ipc-client=fd://0"]:
+                self.assertIn(arg, args)
+            for volume, wait in [("101","1"),("-1","3"),("3\nquit","3"),("40","0"),("40","600")]:
+                with self.assertRaises(ValueError):
+                    radio.open_player("mpv-cli", "groovesalad2", playlist()["url"], volume, wait)
+            launch.assert_called_once()
+
     def test_only_registered_uri_playlist_handlers(self):
         good = Mock()
         good.get_id.return_value = "mpv.desktop"

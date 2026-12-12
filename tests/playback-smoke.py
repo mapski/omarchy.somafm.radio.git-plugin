@@ -16,11 +16,14 @@ with tempfile.TemporaryDirectory() as tmp:
     # Force a window in this test-only config. The plugin must override it.
     (tmp / "mpv.conf").write_text(f"ao=null\nforce-window=yes\ninput-ipc-server={ipc}\n")
     env = dict(os.environ, MPV_HOME=str(tmp))
-    url = "https://api.somafm.com/groovesalad232.pls"
+    directory = json.loads(subprocess.check_output([sys.executable,root/"bin/radio.py","directory"],env=env))
+    station = next(s for s in directory["stations"] if s["value"] == "groovesalad2")
+    edition = sys.argv[1] if len(sys.argv) > 1 else "aac-highest"
+    url = next(e["url"] for e in station["editions"] if e["value"] == edition)
     apps = json.loads(subprocess.check_output([sys.executable,root/"bin/radio.py","players"],env=env))
     player = next(a["value"] for a in apps if a["value"] in ("mpv.desktop","mpv-cli"))
-    proc = subprocess.Popen([sys.executable,root/"bin/radio.py","open",player,"groovesalad2",url],
-                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, env=env)
+    proc = subprocess.Popen([sys.executable,root/"bin/radio.py","open",player,"groovesalad2",url,"27","3"],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
     try:
         deadline = time.monotonic() + 20
         while not ipc.exists():
@@ -48,6 +51,16 @@ with tempfile.TemporaryDirectory() as tmp:
                     codec = prop("audio-codec-name")
                     rate = prop("audio-params/samplerate")
                     channels = prop("audio-params/channel-count")
+                    assert prop("volume") == 27 and prop("cache-pause-wait") == 3
+                    for volume, wait in [(9, 1), (41, 6)]:
+                        proc.stdin.write(f"set volume {volume}\nset cache-pause-wait {wait}\n")
+                        proc.stdin.flush()
+                        time.sleep(.15)
+                        assert prop("volume") == volume and prop("cache-pause-wait") == wait
+                    if edition == "aac-highest":
+                        assert codec.startswith("aac"), codec
+                    if edition == "mp3-highest":
+                        assert codec.startswith("mp3"), codec
                     break
                 time.sleep(.1)
             else:
@@ -60,4 +73,5 @@ with tempfile.TemporaryDirectory() as tmp:
     assert any(r.get("kind") == "somafm-stream" and r.get("codec") == codec
                and r.get("sampleRate") == rate and r.get("channels") == channels
                and r.get("bitsPerSecond", 0) > 0 for r in readings), readings
-    print(f"Decoded {codec} at {rate} Hz, {channels} channels. Live readings matched mpv and no player window opened.")
+    bitrate = max(r.get("bitsPerSecond", 0) for r in readings)
+    print(f"Decoded {codec} at {bitrate / 1000:.0f} kb/s, {rate} Hz, {channels} channels. Live controls passed. No player window.")

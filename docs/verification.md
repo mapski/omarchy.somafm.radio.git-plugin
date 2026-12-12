@@ -1,5 +1,12 @@
 # Local verification
 
+## Version 1.3.0
+
+- Tested with Omarchy 4.6.1-1, Quickshell 0.3.2, Qt 6.12.1, Hyprland 0.57.2 and mpv 0.42.0. Compact and Tuner measured 324 and 390 logical pixels wide at the default scale. The README shows both layouts during live playback.
+- Checked the Glass backdrop on an opaque theme. The radio uses its own card rectangle for the Wayland blur request. The card keeps its full blur area after the opening animation. Switching back to Follow theme restores the theme’s fill. The plugin leaves the pinned icon and desktop theme intact.
+- Verified live AAC and MP3 decoding with silent output, independent mpv volume and rebuffer controls, recovery from an interrupted stream and cancellation of a pending retry. The live smoke tests are optional and require network access. Run `python3 tests/playback-smoke.py` and `python3 tests/playback-smoke.py mp3-highest`.
+- The offline suite covers preference migration, per-channel choices, title scrolling, reduced motion, glass binding restoration, playlist validation and desktop handoff.
+
 ## Version 1.2.1
 
 The offscreen Qt Quick tests measure the title’s position through a full scroll cycle. They cover the end of a long title, a stationary short title, a new track with the same width, closing the popup, switching to a wider layout, right-to-left text and wrapping under reduced motion. The decoder test includes a multibyte title longer than 512 bytes. Run the commands in the root README to repeat the checks.

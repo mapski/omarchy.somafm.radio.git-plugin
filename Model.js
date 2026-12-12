@@ -12,6 +12,26 @@ function look(value) {
     return value === "tuner" ? value : "compact"
 }
 
+function edition(options, prefs, station) {
+    const custom = prefs.perStation !== false && prefs.stationQualities?.[station]
+    const wanted = typeof custom === "string" ? custom : prefs.quality
+    for (const id of [wanted, "aac-highest", "mp3-highest", "aacp-high", "aacp-low"]) {
+        const option = options.find(o => o.value === id)
+        if (option) return option
+    }
+    return options[0] || null
+}
+
+function percent(value, fallback) {
+    return Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback
+}
+function waitSeconds(value) {
+    return [1, 3, 6].includes(value) ? value : 3
+}
+function retryDelay(failures) {
+    return [2000, 5000, 10000][failures] || 0
+}
+
 // Each line is a complete snapshot from our player. Missing values must clear.
 function streamReading(line) {
     if (typeof line !== "string" || line.length > 65536) return null
@@ -26,5 +46,7 @@ function streamReading(line) {
     const channels = positive(s.channels) ? s.channels + " ch" : ""
     const title = clean(s.title), artist = clean(s.artist)
     return {bitrate: bitrate, details: [bitrate, codec, rate, channels].filter(Boolean).join(" · "),
-            track: [artist, title].filter(Boolean).join(" — "), buffering: s.buffering === true}
+            track: [artist, title].filter(Boolean).join(" — "), buffering: s.buffering === true,
+            cache: Number.isFinite(s.cacheSeconds) && s.cacheSeconds >= 0 ? s.cacheSeconds : null,
+            volume: percent(s.volume, null)}
 }

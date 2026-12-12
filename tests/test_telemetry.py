@@ -14,6 +14,35 @@ import radio
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("mpv"), "needs ffmpeg and mpv")
 class Telemetry(unittest.TestCase):
+    def test_managed_player_accepts_live_controls_over_its_own_pipe(self):
+        with patch.object(radio, "handlers", return_value={"mpv-cli": None}), patch.object(radio.os, "execvp") as launch:
+            radio.open_player("mpv-cli", "groovesalad2", "https://api.somafm.com/groovesalad2130.pls", "17", "3")
+        argv = launch.call_args.args[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "volume.mp3")
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine",
+                            "-t", "8", str(path)], check=True)
+            with subprocess.Popen([argv[0], "--no-config", "--load-scripts=no", "--ao=null",
+                                   *argv[1:-1], str(path)], stdout=subprocess.PIPE, stdin=subprocess.PIPE,
+                                  text=True) as player:
+                try:
+                    for line in player.stdout:
+                        if line.startswith("{") and json.loads(line).get("volume") == 17:
+                            break
+                    else:
+                        self.fail("No initial volume")
+                    player.stdin.write("set volume 0\nset cache-pause-wait 6\n")
+                    player.stdin.flush()
+                    for line in player.stdout:
+                        if line.startswith("{") and json.loads(line).get("volume") == 0:
+                            break
+                    else:
+                        self.fail("Volume change was not reported")
+                finally:
+                    if player.poll() is None:
+                        player.terminate()
+                    player.wait(timeout=5)
+
     def test_decoded_files_report_their_own_metadata_and_audio_format(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = []
